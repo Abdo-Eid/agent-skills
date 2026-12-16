@@ -8,8 +8,8 @@ Fonts shipped with the skill pack so documents do not depend on whatever the mac
 | `Cairo` | Modern, slightly condensed sans | Headlines, dashboards, bold covers |
 | `IBMPlexSansArabic` | Neutral, precise sans | Business reports, proposals, tables |
 | `Tajawal` | Light, compact sans | Dense tables and small text |
-| `NotoNaskhArabic` | Traditional Naskh | Long formal body text |
-| `Amiri` | Classical book style | Quotations, titles, heritage or literary tone |
+| `NotoNaskhArabic` | Traditional Naskh | Long formal body text in Word and PowerPoint. Not in a PDF: Chromium cannot map its glyphs back to letters, so the PDF's text loses letters (`pdf/check.py` fails it); use `Amiri` for a Naskh look there |
+| `Amiri` | Classical book style | Quotations, titles, heritage or literary tone; the Naskh face for a PDF |
 | `InstrumentSerif` | Condensed editorial display serif, Latin only, Regular weight only | Large titles and section headings in Latin documents; never set it bold or small |
 
 ## Using them

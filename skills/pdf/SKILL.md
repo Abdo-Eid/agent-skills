@@ -33,7 +33,7 @@ Options: `--footer`, `--size A4|Letter`, `--margin 20` (mm, left and right; top 
 
 ## What the build adds, so you do not write it
 
-- **Fonts.** Every shipped font in `<skills-root>/fonts/` (see its `README.md`) is available by name in any `font-family`: `Rubik`, `InstrumentSerif` (one weight, never bold it), `IBMPlexSansArabic`, `Cairo`, `Tajawal`, `Amiri`, `NotoNaskhArabic`. Do not write `@font-face` for them.
+- **Fonts.** Every shipped font in `<skills-root>/fonts/` (see its `README.md`) is available by name in any `font-family`: `Rubik`, `InstrumentSerif` (one weight, never bold it), `IBMPlexSansArabic`, `Cairo`, `Tajawal`, `Amiri`, `NotoNaskhArabic`. Do not write `@font-face` for them. For a Naskh look use `Amiri`, not `NotoNaskhArabic`: its PDF text loses letters, and `check.py` fails it.
 - **Pages.** `@page` size and margins, and the footer with `Page N of M` (`صفحة N من M` in Arabic; just the footer text on a single page), mirrored for right-to-left. Override anything with your own `@page` rules; your CSS always wins. A tinted or dark `body` background also covers the page margins, and the footer colour follows it.
 - **Page size in your CSS.** `var(--content-h)` and `var(--content-w)` are the space inside the margins (249mm by 170mm on A4 at the defaults), `var(--page-h)` and `var(--page-w)` the whole sheet. A block meant to fill one page: `min-height: var(--content-h)`. With your own `@page { size: 6in 9in; margin: … }` (a book, a landscape sheet), these variables and the build's fit report follow your page, not `--size`.
 - **Direction.** `dir` from `lang`. Arabic letters are always set in a shipped Arabic face even if your `font-family` names only Latin faces, and letter-spacing is removed from Arabic (it breaks the joins).
@@ -48,7 +48,7 @@ Print techniques for your CSS (page breaks, full-bleed pages, charts) are in `ar
 python <skills-root>/pdf/check.py <project-root>/out/x.pdf --pages 2 [--text]
 python <skills-root>/artifact-taste/preview.py <project-root>/out/x.pdf
 ```
-`check.py` opens the PDF strictly, counts pages, shows how far down each page is used, lists fonts and title, and exits 1 on failure. For Arabic it also confirms the letters are selectable and all in a shipped font. It does not compare the text with what you wrote: read your words on the preview pages. Some text readers, Poppler's `pdftotext` among them, swap the two letters of a ligature, so `--text` can show `عريب` for `عربي`: that is the reader, not your PDF, so leave it. Then open the preview pages, fix what is wrong, rebuild.
+`check.py` opens the PDF strictly, counts pages, shows how far down each page is used, lists fonts and title, and exits 1 on failure. For Arabic it also confirms the letters are selectable, all in a shipped font, and kept in the text layer: a font whose glyphs Chromium cannot map back to letters fails, though its pages look right. It does not compare the text with what you wrote: read your words on the preview pages. Some text readers, Poppler's `pdftotext` among them, swap the two letters of a ligature, so `--text` can show `عريب` for `عربي`: that is the reader, not your PDF, so leave it. Then open the preview pages, fix what is wrong, rebuild.
 
 ## Rules
 

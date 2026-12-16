@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 """One-call PDF check: opens it strictly, counts pages, reports how full each page is, lists fonts.
 For Arabic and other right-to-left PDFs it also confirms the text is real and selectable,
-and that every Arabic glyph was set in one of the shipped Arabic fonts (<skills-root>/fonts).
+that every Arabic glyph was set in one of the shipped Arabic fonts (<skills-root>/fonts), and that the text layer
+keeps its letters (a font whose glyphs Chromium cannot map back to letters loses them; the pages still look right).
 It does not compare the text with what you wrote: read that on the preview pages.
 Usage: python check.py file.pdf [--pages N] [--text] [--rtl]   (exit 1 on any failure)"""
 import argparse, os, re, shutil, subprocess, sys, unicodedata
@@ -26,6 +27,8 @@ shipped = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fonts'
 families = [d.lower() for d in os.listdir(shipped) if os.path.isdir(os.path.join(shipped, d))] if os.path.isdir(shipped) else []
 flat = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 MARGIN = 24 * 72 / 25.4  # the build's top and bottom margin, in points
+LOST = re.compile('[\x00\ufffd]')  # a glyph with no letter behind it in the text layer
+LOST_SHARE = .05  # a ligature or two in a page of Arabic is normal; Noto Naskh Arabic lost about a quarter
 
 
 def arabic_in_tounicode(font):
@@ -39,10 +42,14 @@ def arabic_in_tounicode(font):
 
 
 fonts, ar_fonts, alltext = set(), set(), []
+letters, lost = {}, {}  # per font: Arabic letters kept, and glyphs that came back as no letter
 for i, pg in enumerate(r.pages, 1):
     ys = []
     def visit(text, cm, tm, fd, fs):
         if text.strip(): ys.append(tm[5] * cm[3] + cm[5])
+        name = re.sub(r'^[A-Z]{6}\+', '', str(fd.get('/BaseFont')).lstrip('/')) if fd else '?'
+        letters[name] = letters.get(name, 0) + len(AR.findall(text))
+        lost[name] = lost.get(name, 0) + len(LOST.findall(text))
     t = pg.extract_text(visitor_text=visit) or ''
     alltext.append(t)
     h = float(pg.mediabox.height)
@@ -76,5 +83,10 @@ if n_ar or a.rtl:
     else:
         outside = [f for f in ar_fonts if not any(flat(f).startswith(fam) for fam in families)]
         if families and outside: bad.append(f'Arabic set in {outside}, not a shipped Arabic font: the @font-face did not load (check the file URL) or the font fell back')
+        losing = sorted(f for f in lost if lost[f] >= 3 and lost[f] > LOST_SHARE * (letters[f] + lost[f]))
+        if losing:
+            n_lost = sum(lost[f] for f in losing)
+            bad.append(f'the text layer loses {n_lost} Arabic letters set in {losing}: the pages look right, but copying, search and screen readers get broken words. '
+                       'Set that text in Amiri for a Naskh look, or IBMPlexSansArabic or Cairo, and rebuild')
 if a.text: print('---\n' + full)
 print('FAIL: ' + '; '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
