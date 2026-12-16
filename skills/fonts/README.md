@@ -9,7 +9,7 @@ Fonts shipped with the skill pack so documents do not depend on whatever the mac
 | `IBMPlexSansArabic` | Neutral, precise sans | Business reports, proposals, tables |
 | `Tajawal` | Light, compact sans | Dense tables and small text |
 | `NotoNaskhArabic` | Traditional Naskh | Long formal body text in Word and PowerPoint. Not in a PDF: Chromium cannot map its glyphs back to letters, so the PDF's text loses letters (`pdf/check.py` fails it); use `Amiri` for a Naskh look there |
-| `Amiri` | Classical book style | Quotations, titles, heritage or literary tone; the Naskh face for a PDF |
+| `Amiri` | Classical book style | Quotations, titles, heritage or literary tone; the Naskh face for a PDF with plain or light tashkeel. Under heavy tashkeel (shadda, tanween) its PDF text loses letters too, so `check.py` fails it: use `IBMPlexSansArabic` or `Cairo` for that text |
 | `InstrumentSerif` | Condensed editorial display serif, Latin only, Regular weight only | Large titles and section headings in Latin documents; never set it bold or small |
 
 ## Using them

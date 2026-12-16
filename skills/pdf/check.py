@@ -86,7 +86,9 @@ if n_ar or a.rtl:
         losing = sorted(f for f in lost if lost[f] >= 3 and lost[f] > LOST_SHARE * (letters[f] + lost[f]))
         if losing:
             n_lost = sum(lost[f] for f in losing)
+            # Amiri keeps plain text whole but loses letters under heavy tashkeel (shadda, tanween), so never offer back a family that just failed.
+            alts = [f for f in ('IBMPlexSansArabic', 'Cairo', 'Amiri') if not any(flat(l).startswith(flat(f)) for l in losing)]
             bad.append(f'the text layer loses {n_lost} Arabic letters set in {losing}: the pages look right, but copying, search and screen readers get broken words. '
-                       'Set that text in Amiri for a Naskh look, or IBMPlexSansArabic or Cairo, and rebuild')
+                       f'Set that text in {" or ".join(alts)} and rebuild; keep the wording and its diacritics exactly as written')
 if a.text: print('---\n' + full)
 print('FAIL: ' + '; '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
